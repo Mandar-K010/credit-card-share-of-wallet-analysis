@@ -1,0 +1,25 @@
+# Raw customer-level source data — do not commit
+/data/raw/*.csv
+/data/raw/*.xlsx
+/data/raw/*.parquet
+
+# Derived files that may contain customer-level records
+/data/processed/*
+!/data/processed/.gitkeep
+
+# Generated outputs; review before publishing
+/outputs/*
+!/outputs/figures/
+!/outputs/tables/
+!/outputs/figures/.gitkeep
+!/outputs/tables/.gitkeep
+
+# Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.vscode/
+.DS_Store
+Thumbs.db
