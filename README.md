@@ -1,90 +1,102 @@
 # Co-Branded Credit Card Share of Wallet Analysis
 
-**Synchrony Analytics Hackathon | Individual project**
+**Synchrony Analytics Hackathon 2026 · Solo project · Python**
 
-This project investigates a decline in the share of merchant spending captured by a co-branded credit card. The central business question is whether customers are reducing their spending at the merchant or continuing to shop while shifting to other payment methods.
+> **The central finding:** In a fixed cohort of 18,070 cardholders, Share of Wallet on the co-branded card fell from **43.0% to 24.4%**, while the same customers' total merchant spend declined by only **2.7%**. The evidence points to payment-instrument substitution rather than a comparable fall in merchant demand.
 
-> **Portfolio status:** In progress. The original hackathon analysis is being documented and independently validated before the final case study is published. Reported results will be labelled as original submission results until they have been reproduced and checked.
+This project examines declining Share of Wallet (SoW) on a co-branded credit card. It combines transaction-level analysis, fixed-cohort diagnostics, payment-method comparisons, customer segmentation and a proposed retention strategy.
 
-## Business question
+**Portfolio note:** The descriptive findings below are reported from the original hackathon submission. The model result is separately caveated because its implemented target needs reconciliation with the stated lapse definition. See [model validation note](docs/model_validation_note.md).
 
-Why are customers continuing to spend at the merchant but increasingly choosing payment methods other than the co-branded credit card?
+## At a glance
 
-## Project objectives
+| Dataset | Volume / scope |
+|---|---:|
+| Transaction records | 446,425 |
+| Customer profiles | 45,000 |
+| Observation period | 1 Aug 2024 – 31 Jul 2026 |
+| Payment methods | 5 |
+| Fixed cohort | 18,070 customers |
 
-1. Understand the customer and transaction datasets.
-2. Measure Share of Wallet (SoW) during each customer's active card window, following the case's stated rules.
-3. Compare customer spending and payment-method behaviour across the two fiscal years.
-4. Identify customer segments and potential card-lapse risk.
-5. Evaluate whether behavioural features can help prioritize retention activity.
-6. Translate the analysis into practical business recommendations.
+## The business question
 
-## Data overview
+Were customers spending less at the merchant, or were they continuing to shop while choosing other payment instruments instead of the co-branded card?
 
-The source package contains four CSV files:
+The analysis measures Share of Wallet within each cardholder's active-account window, compares the same continuously open-card cohort across two fiscal years, and examines where merchant spend moved.
 
-| File | Records | Purpose |
-|---|---:|---|
-| Customer Data.csv | 45,000 | Customer profile and card-account attributes |
-| Transaction Data.csv | 446,425 | Merchant sales and returns across payment methods |
-| Category Code.csv | 10 | Category-code lookup |
-| Payment Code.csv | 5 | Payment-method lookup |
+## Key findings from the original submission
 
-The observed transaction period is 1 August 2024 to 31 July 2026. The fiscal year runs August through July: FY2025 is 1 August 2024–31 July 2025; FY2026 is 1 August 2025–31 July 2026.
+### 1. Fixed-cohort Share of Wallet fell sharply
 
-**Data handling:** The raw CSVs are intentionally not included in this repository. They contain customer-level demographic and credit-account fields linked by a persistent identifier. Keep the originals locally in data/raw/. Only publish row-level data if the data owner has explicitly authorized redistribution and the data has been reviewed for privacy risk. A .gitignore rule alone does not protect files uploaded through GitHub's browser interface.
+![Fixed-cohort Share of Wallet](outputs/figures/fixed_cohort_sow.svg)
 
-See docs/data_dictionary.md for columns, table relationships, data checks and interpretation rules.
+- FY2025 SoW: **43.0%**
+- FY2026 SoW: **24.4%**
+- Change: **−18.6 percentage points**
+- The same cohort's merchant spend moved from **₹22.58 crore to ₹21.98 crore (−2.7%)**.
 
-## Repository structure
+### 2. The payment mix shifted
 
-- data/raw/: original CSVs kept locally; not committed
-- data/processed/: derived data; review before publishing
-- docs/: data dictionary and documentation
-- notebooks/: reproducible analysis scripts
-- outputs/figures/ and outputs/tables/: reviewed outputs
-- src/: reusable project code
+![Payment instrument spend changes](outputs/figures/payment_instrument_shift.svg)
 
-## Getting started
+From FY2025 to FY2026, net spend on the ABC co-branded card declined **32.7% (−₹4.18 crore)**. Debit card spend increased 16.7%, other-bank credit card spend increased 12.6%, Cash/UPI increased 5.7%, and the merchant-owned wallet increased 4.7%.
 
-Copy the four original CSVs into data/raw/ using these exact filenames:
+The wallet should be interpreted separately from competitor instruments: it is an internal merchant-ecosystem shift, not a rival-issuer gain.
 
-- Customer Data.csv
-- Transaction Data.csv
-- Category Code.csv
-- Payment Code.csv
+### 3. The change was abrupt around the fiscal-year boundary
 
-Install dependencies with: python -m pip install -r requirements.txt
+![Daily card activity around the boundary](outputs/figures/daily_break_boundary.svg)
 
-Run the data audit from the repository root with: python notebooks/01_data_understanding.py
+The submitted analysis recorded 133 ABC card transactions on 31 July 2025 and 86 on 1 August 2025. This is an observed discontinuity, not proof of what caused it. The source data does not contain operational change logs that identify the trigger.
 
-The script prints dataset dimensions, key and foreign-key checks, missing-value counts, transaction-type counts, card-account profile counts and checks for the repeated Number_of_Transactions field. It writes a text report and a compact CSV summary to outputs/.
+### 4. Segmentation made the opportunity actionable
 
-## Analysis roadmap
+![Customer segment sizes and estimated non-card spend](outputs/figures/customer_segments.svg)
 
-- [x] Initial source-file inventory and data dictionary
-- [x] Initial data-relationship and quality audit
-- [ ] Reproducible data cleaning and preprocessing
-- [ ] Exploratory data analysis
-- [ ] Share of Wallet and fixed-cohort reconstruction
-- [ ] Customer segmentation validation
-- [ ] Lapse-target definition and predictive-model validation
-- [ ] Business recommendations and limitations
-- [ ] Final case study, visualizations and portfolio presentation
+The FY2026 analysis population contained 31,407 cardholders. The rule-based segmentation identified dormant, low-, mid- and high-SoW customers, plus returns-only / no-net-spend cases.
 
-## Important analytical rules
+The 12,253 low- and mid-SoW customers represented **₹15.27 crore** in estimated non-card merchant spend in the original report. This is a prioritisation pool, not guaranteed recoverable revenue.
 
-- Preserve the original transaction amount. Create a separate signed amount for net-spend calculations: Sale = positive; Return = negative.
-- Do not sum Number_of_Transactions. It is a customer-level count repeated on Sale rows and missing on Return rows.
-- Do not automatically remove transactions after card closure from total merchant-spend analysis. Such transactions may represent spending through other payment methods.
-- Apply the customer's active card window when calculating SoW, according to the original case methodology.
-- Use the August–July fiscal-year definition.
-- Distinguish original hackathon results from any corrected or independently revalidated results.
+## Methodology
+
+1. Joined transaction records to category and payment-method lookup tables.
+2. Preserved raw transaction amounts and created signed net amounts so returns reduce net spend.
+3. Derived August–July fiscal years.
+4. Calculated SoW inside the card open/close window.
+5. Compared a fixed cohort whose cards remained open throughout the observation period.
+6. Diagnosed the change using spend decomposition, category/reward comparisons, payment-method substitution and return-rate checks.
+7. Segmented cardholders using SoW thresholds and prepared a logistic-regression lapse-ranking analysis in the original submission.
+
+## Business recommendations
+
+- Investigate issuer and merchant change records around 1 August 2025 before launching incentives.
+- Test checkout prompts and make the relevant card reward visible at the payment decision.
+- Use feedback-led win-back outreach for dormant cardholders.
+- Test personalised foregone-reward messaging and threshold-based incentives for low- and mid-SoW customers.
+- Avoid unnecessary incentive spend on already high-SoW customers.
+- Evaluate interventions with a stratified randomised holdout and incremental SoW, not just absolute post-campaign results.
+
+## Important limitations and model note
+
+- The analysis is observational. It identifies the shape and timing of the decline but cannot establish the causal trigger.
+- The available return-rate metric is only a proxy for service quality.
+- Estimated non-card spend is not the same as recoverable revenue.
+- The original submission reported a Logistic Regression test AUC of **0.605** and a highest-decile lift of **1.31×**. However, the implemented target in the submitted script labels all fixed-cohort customers without FY2026 card activity as lapsed; it does not first require FY2025 card activity. The model metrics are therefore documented as original-submission outputs, not independently validated performance. Details: [model validation note](docs/model_validation_note.md).
+
+## Repository guide
+
+- [Portfolio case study](docs/portfolio_case_study.md)
+- [Data dictionary](docs/data_dictionary.md)
+- [Model validation note](docs/model_validation_note.md)
+- [Data understanding script](notebooks/01_data_understanding.py)
+- [LinkedIn post draft](docs/linkedin_post.md)
+
+Raw customer-level CSVs are intentionally not included. They contain demographic and card-account attributes tied to persistent customer identifiers. Keep source data local; use approved aggregate outputs or synthetic data for public demonstrations.
 
 ## Tools
 
-Python, pandas, NumPy, Matplotlib and scikit-learn. Precise methods and model results will be documented only after the corresponding implementation and outputs are validated.
+Python · pandas · NumPy · Matplotlib · scikit-learn · Logistic Regression · Customer Segmentation · Share of Wallet Analysis
 
-## Author contribution
+## Individual contribution
 
-This was a solo hackathon project. The project owner confirms personal responsibility for the end-to-end work, including data preparation, exploratory analysis, Share of Wallet calculations, customer segmentation, predictive modelling, evaluation, recommendations, Python implementation and presentation.
+This was a solo hackathon project. I handled the end-to-end work: data preparation, exploratory analysis, SoW calculations, fixed-cohort analysis, payment-method diagnostics, customer segmentation, exploratory modelling, evaluation, business recommendations, Python pipeline and presentation.
