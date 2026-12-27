@@ -88,11 +88,15 @@ The 12,253 low- and mid-SoW customers represented **₹15.27 crore** in estimate
 - [Portfolio case study](docs/portfolio_case_study.md)
 - [Data dictionary](docs/data_dictionary.md)
 - [Model validation note](docs/model_validation_note.md)
-- [Original-submission analysis pipeline (repository-adapted copy)](src/sow_pipeline_submission.py)
+- [Original hackathon pipeline — unmodified source](sow_pipeline.py)
 - [Data understanding / audit script](notebooks/01_data_understanding.py)
 - [LinkedIn post draft](docs/linkedin_post.md)
 
-Raw customer-level CSVs are intentionally not included. They contain demographic and card-account attributes tied to persistent customer identifiers. Keep source data local in `data/raw/`; use approved aggregate outputs or synthetic data for public demonstrations. The pipeline writes generated tables and charts to `outputs/generated/`, which is ignored by Git until individual outputs are reviewed for publication.
+Raw customer-level CSVs are intentionally not included. They contain demographic and card-account attributes tied to persistent customer identifiers. Keep source data local in `data/raw/`; use approved aggregate outputs or synthetic data for public demonstrations. The original `sow_pipeline.py` is preserved as submitted, including its original `DATA_DIR = "./"` and `OUT_DIR = "./output"` settings. To run it locally, place the four source CSVs in the working directory or change `DATA_DIR` in your local copy to `./data/raw/`. Do not commit the raw files. Generated outputs are written to `./output/`.
+
+## Original source code
+
+The root-level `sow_pipeline.py` is the unmodified expanded pipeline from the `86062500001-Submission` folder in the original hackathon ZIP. It is retained as the original source of record. The earlier repository-adapted duplicate has been removed. The original pipeline's lapse-target definition is documented in [model validation note](docs/model_validation_note.md).
 
 ## Tools
 
